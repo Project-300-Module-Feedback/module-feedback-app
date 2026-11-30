@@ -3,6 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ModuleSummary } from '../models/module';
 import { FeedbackapiService } from '../services/feedbackapi.service';
+import { AuthService } from '../services/auth.service';
 import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner';
 
 
@@ -21,7 +22,7 @@ export class ModulesListComponent implements OnInit {
   selectedYears: number[] = [];
   sortBy = 'name';
 
-  constructor(public service: FeedbackapiService) {}
+  constructor(public service: FeedbackapiService, public auth: AuthService) {}
 
   get campuses() {
     const campuses = this.service.modules().flatMap(module =>

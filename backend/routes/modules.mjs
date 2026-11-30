@@ -2,6 +2,8 @@ import express from "express";
 import mongoose from "mongoose";
 import Module from "../models/Module.mjs";
 import Review from "../models/Review.mjs";
+import User from "../models/User.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
 
 const router = express.Router();
 
@@ -41,8 +43,26 @@ function withStats(module, statsById) {
   };
 }
 
-router.get("/", async (_req, res) => {
-  const modules = await Module.find()
+async function moduleScope(req, res) {
+  const user = await User.findById(req.user.id).select("role year").lean();
+  if (!user) {
+    res.status(401).json({ error: "User not found" });
+    return null;
+  }
+
+  if (user.role !== "student") return {};
+  if (!Number.isInteger(user.year) || user.year < 1 || user.year > 4) {
+    res.status(403).json({ error: "Student year has not been set" });
+    return null;
+  }
+  return { year: user.year };
+}
+
+router.get("/", requireAuth, async (req, res) => {
+  const scope = await moduleScope(req, res);
+  if (!scope) return;
+
+  const modules = await Module.find(scope)
     .populate("courseIds", "code name department campus")
     .sort({ name: 1 })
     .lean();
@@ -50,12 +70,15 @@ router.get("/", async (_req, res) => {
   res.status(200).json(modules.map(module => withStats(module, statsById)));
 });
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAuth, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ error: "Invalid module id" });
   }
 
-  const module = await Module.findById(req.params.id)
+  const scope = await moduleScope(req, res);
+  if (!scope) return;
+
+  const module = await Module.findOne({ _id: req.params.id, ...scope })
     .populate("courseIds", "code name department campus")
     .lean();
   if (!module) return res.status(404).json({ error: "Module not found" });

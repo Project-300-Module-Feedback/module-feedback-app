@@ -22,15 +22,19 @@
         }
       </select>
 
-      <fieldset class="mb-3">
-        <legend class="fs-6">Year</legend>
-        @for (year of [1, 2, 3, 4]; track year) {
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" [id]="'year-' + year" [checked]="selectedYears.includes(year)" (change)="toggleYear(year, $event)">
-            <label class="form-check-label" [for]="'year-' + year">Year {{ year }}</label>
-          </div>
-        }
-      </fieldset>
+      @if (auth.user()?.role === 'student') {
+        <p class="small mb-3">Showing modules for your student year only.</p>
+      } @else {
+        <fieldset class="mb-3">
+          <legend class="fs-6">Year</legend>
+          @for (year of [1, 2, 3, 4]; track year) {
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" [id]="'year-' + year" [checked]="selectedYears.includes(year)" (change)="toggleYear(year, $event)">
+              <label class="form-check-label" [for]="'year-' + year">Year {{ year }}</label>
+            </div>
+          }
+        </fieldset>
+      }
 
       <label class="form-label" for="semester-filter">Semester</label>
       <select id="semester-filter" class="form-select" [value]="semester" (change)="updateSemester($event)">

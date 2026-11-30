@@ -149,14 +149,14 @@ router.post("/login", makeLimiter(), async (req, res) => {
 
   res.json({
     token,
-    user: { id: user._id, email: user.email, role: user.role },
+    user: { id: user._id, email: user.email, role: user.role, year: user.year },
   });
 });
 // Get current user info
 router.get("/me", requireAuth, async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user) return res.status(404).json({ error: "User not found" });
-  res.json({ id: user._id, email: user.email, role: user.role, verified: user.verified });
+  res.json({ id: user._id, email: user.email, role: user.role, year: user.year, verified: user.verified });
 });
 
 export default router;
