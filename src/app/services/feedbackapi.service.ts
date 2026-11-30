@@ -18,6 +18,7 @@ export class FeedbackapiService {
   modules = signal<ModuleSummary[]>([]);
   modulesLoading = signal<boolean>(false);
   modulesError = signal<boolean>(false);
+  studentProfileRequired = signal<boolean>(false);
   selectedModule = signal<ModuleSummary | null>(null);
   moduleReviews = signal<ModuleDetail['reviews']>([]);
   ratingDistribution = signal<ModuleDetail['ratingDistribution']>([]);
@@ -42,13 +43,17 @@ export class FeedbackapiService {
   getModules() {
     this.modulesLoading.set(true);
     this.modulesError.set(false);
+    this.studentProfileRequired.set(false);
     this.http.get<ModuleSummary[]>(`${this.apiBase}modules/`).subscribe({
       next: data => {
         this.modules.set(data);
         this.modulesLoading.set(false);
       },
-      error: () => {
+      error: err => {
         this.modulesError.set(true);
+        this.studentProfileRequired.set(
+          err.status === 403 && err.error?.error === 'Student course and year must be set'
+        );
         this.modulesLoading.set(false);
       }
     });

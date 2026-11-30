@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import rateLimit from "express-rate-limit";
 
 import User from "../models/User.mjs";
+import Course from "../models/Course.mjs";
 import VerificationCode from "../models/VerificationCode.mjs";
 import { sendCode } from "../utils/sendCode.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
@@ -149,14 +150,38 @@ router.post("/login", makeLimiter(), async (req, res) => {
 
   res.json({
     token,
-    user: { id: user._id, email: user.email, role: user.role, year: user.year },
+    user: { id: user._id, email: user.email, role: user.role, year: user.year, courseId: user.courseId },
   });
 });
 // Get current user info
 router.get("/me", requireAuth, async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user) return res.status(404).json({ error: "User not found" });
-  res.json({ id: user._id, email: user.email, role: user.role, year: user.year, verified: user.verified });
+  res.json({ id: user._id, email: user.email, role: user.role, year: user.year, courseId: user.courseId, verified: user.verified });
+});
+
+router.patch("/academic-details", requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.id).select("role year courseId");
+  if (!user) return res.status(404).json({ error: "User not found" });
+  if (user.role !== "student") return res.status(403).json({ error: "Students only" });
+
+  if (user.year == null) {
+    if (!Number.isInteger(req.body.year) || req.body.year < 1 || req.body.year > 4) {
+      return res.status(400).json({ error: "Choose a valid year from 1 to 4" });
+    }
+    user.year = req.body.year;
+  }
+
+  if (user.courseId == null) {
+    const courseCode = String(req.body.courseCode || "").trim().toUpperCase();
+    if (!courseCode) return res.status(400).json({ error: "Choose a course" });
+    const course = await Course.findOne({ code: courseCode }).select("_id");
+    if (!course) return res.status(404).json({ error: "Course not found" });
+    user.courseId = course._id;
+  }
+
+  await user.save();
+  res.json({ year: user.year, courseId: user.courseId });
 });
 
 export default router;

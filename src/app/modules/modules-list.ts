@@ -21,6 +21,10 @@ export class ModulesListComponent implements OnInit {
   semester = '';
   selectedYears: number[] = [];
   sortBy = 'name';
+  studentCourseCode = '';
+  studentYear = '';
+  savingAcademicDetails = false;
+  academicDetailsError = '';
 
   constructor(public service: FeedbackapiService, public auth: AuthService) {}
 
@@ -60,6 +64,40 @@ export class ModulesListComponent implements OnInit {
 
   ngOnInit() {
     this.service.getModules();
+    if (this.auth.user()?.role === 'student') {
+      this.service.getCourses();
+    }
+  }
+
+  updateStudentCourse(event: Event) {
+    this.studentCourseCode = (event.target as HTMLSelectElement).value;
+  }
+
+  updateStudentYear(event: Event) {
+    this.studentYear = (event.target as HTMLSelectElement).value;
+  }
+
+  saveAcademicDetails(event: Event) {
+    event.preventDefault();
+    const user = this.auth.user();
+    const details: { year?: number; courseCode?: string } = {};
+    if (user?.year == null) details.year = Number(this.studentYear);
+    if (!user?.courseId) details.courseCode = this.studentCourseCode;
+    if ((details.year != null && (!Number.isInteger(details.year) || details.year < 1 || details.year > 4)) ||
+        (details.courseCode != null && !details.courseCode)) return;
+
+    this.savingAcademicDetails = true;
+    this.academicDetailsError = '';
+    this.auth.setStudentAcademicDetails(details).subscribe({
+      next: () => {
+        this.savingAcademicDetails = false;
+        this.service.getModules();
+      },
+      error: err => {
+        this.savingAcademicDetails = false;
+        this.academicDetailsError = err.error?.error || 'Could not save your course and year.';
+      }
+    });
   }
 
   primaryCourse(module: ModuleSummary) {

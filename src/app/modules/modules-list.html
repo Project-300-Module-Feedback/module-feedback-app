@@ -23,7 +23,7 @@
       </select>
 
       @if (auth.user()?.role === 'student') {
-        <p class="small mb-3">Showing modules for your student year only.</p>
+        <p class="small mb-3">Showing modules for your assigned course and year.</p>
       } @else {
         <fieldset class="mb-3">
           <legend class="fs-6">Year</legend>
@@ -56,7 +56,35 @@
         </div>
       </div>
 
-      @if (service.modulesLoading()) {
+      @if (service.studentProfileRequired()) {
+        <form class="border rounded p-3" (submit)="saveAcademicDetails($event)">
+          <h2 class="h5">Set your course and year</h2>
+          <p>Choose your course code and year to see your modules.</p>
+          @if (!auth.user()?.courseId) {
+            <label class="form-label" for="student-course">Course code</label>
+            <select id="student-course" class="form-select mb-3" [value]="studentCourseCode" (change)="updateStudentCourse($event)" required>
+              <option value="" disabled>Select your course</option>
+              @for (course of service.courses(); track course._id) {
+                <option [value]="course.code">{{ course.code }} - {{ course.name }}</option>
+              }
+            </select>
+            @if (service.coursesError()) { <p class="text-danger" role="alert">Courses could not be loaded.</p> }
+          }
+          @if (auth.user()?.year == null) {
+            <label class="form-label" for="student-year">Student year</label>
+            <select id="student-year" class="form-select mb-3" [value]="studentYear" (change)="updateStudentYear($event)" required>
+              <option value="" disabled>Select your year</option>
+              @for (year of [1, 2, 3, 4]; track year) {
+                <option [value]="year">Year {{ year }}</option>
+              }
+            </select>
+          }
+          @if (academicDetailsError) { <p class="text-danger" role="alert">{{ academicDetailsError }}</p> }
+          <button class="btn btn-primary" type="submit" [disabled]="savingAcademicDetails || (!auth.user()?.courseId && !studentCourseCode) || (auth.user()?.year == null && !studentYear)">
+            {{ savingAcademicDetails ? 'Saving...' : 'Save details' }}
+          </button>
+        </form>
+      } @else if (service.modulesLoading()) {
                 <app-loading-spinner text="Loading modules..." />
       } @else if (service.modulesError()) {
         <p role="alert">Modules could not be loaded. Check the backend connection and try again.</p>

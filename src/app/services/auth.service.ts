@@ -10,6 +10,7 @@ export interface AuthUser {
   email: string;
   role: Role;
   year?: number;
+  courseId?: string;
 }
 
 interface LoginResponse {
@@ -34,6 +35,18 @@ export class AuthService {
           this.user.set(res.user);
         })
       );
+  }
+
+  setStudentAcademicDetails(details: { year?: number; courseCode?: string }): Observable<{ year: number; courseId: string }> {
+    return this.http.patch<{ year: number; courseId: string }>(`${this.baseUrl}auth/academic-details`, details).pipe(
+      tap(result => {
+        const currentUser = this.user();
+        if (!currentUser) return;
+        const updatedUser = { ...currentUser, year: result.year, courseId: result.courseId };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        this.user.set(updatedUser);
+      })
+    );
   }
 
   // makes the account, the backend then sends a 6 digit code

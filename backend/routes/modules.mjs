@@ -44,18 +44,18 @@ function withStats(module, statsById) {
 }
 
 async function moduleScope(req, res) {
-  const user = await User.findById(req.user.id).select("role year").lean();
+  const user = await User.findById(req.user.id).select("role year courseId").lean();
   if (!user) {
     res.status(401).json({ error: "User not found" });
     return null;
   }
 
   if (user.role !== "student") return {};
-  if (!Number.isInteger(user.year) || user.year < 1 || user.year > 4) {
-    res.status(403).json({ error: "Student year has not been set" });
+  if (!Number.isInteger(user.year) || user.year < 1 || user.year > 4 || !user.courseId) {
+    res.status(403).json({ error: "Student course and year must be set" });
     return null;
   }
-  return { year: user.year };
+  return { year: user.year, courseIds: user.courseId };
 }
 
 router.get("/", requireAuth, async (req, res) => {
