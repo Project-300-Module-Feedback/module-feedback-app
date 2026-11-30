@@ -4,37 +4,9 @@ import { connectDB } from "./db/connect.mjs";
 import Course from "./models/Course.mjs";
 import Module from "./models/Module.mjs";
 
-const course = [
-  {
-    course: {
-    code : "AU957",
-    name: "BSc (Hons) Software Development",
-    department: "Computing",
-    campus: "Sligo",
- },
-    modules: softwareModules,
-  },
-  {
-    course: {
-      code: "SG_NHEAM_H08",
-      name: "BSc (Hons) Health Sciences",
-      department: "Nursing and Health Sciences",
-      campus: "Sligo",
-    },
-    modules: healthModules,
-  },
-  {
-    course: {
-      code: "SG_SHEAL_H08",
-      name: "BSc (Hons) Health Science and Physical Activity",
-      department: "Health and Nutritional Sciences",
-      campus: "Sligo",
-    },
-    modules: fitnessModules,
-  },
-];
+
 // [name, year, semester, credits, realCode?]
-const SoftwareModules = [
+const softwareModules = [
 // Year 1
   ["Personal Development", 1, 1, 5, "COMM06050"],
   ["Computer Systems", 1, 1, 5, "COMP06267"],
@@ -170,6 +142,35 @@ const fitnessModules = [
   ["Applied Statistics in Public Health", 4, 2, 5, "MATH08009"],
   ["Work Placement", 4, 2, 10, "WORK08016"],
   ["Promoting Health in Specific Population Groups", 4, 2, 5, "HLTH08023"],
+];
+const courses = [
+  {
+    course: {
+    code : "AU957",
+    name: "BSc (Hons) Software Development",
+    department: "Computing",
+    campus: "Sligo",
+ },
+    modules: softwareModules,
+  },
+  {
+    course: {
+      code: "SG_NHEAM_H08",
+      name: "BSc (Hons) Health Sciences",
+      department: "Nursing and Health Sciences",
+      campus: "Sligo",
+    },
+    modules: healthModules,
+  },
+  {
+    course: {
+      code: "SG_SHEAL_H08",
+      name: "BSc (Hons) Health Science and Physical Activity",
+      department: "Health and Nutritional Sciences",
+      campus: "Sligo",
+    },
+    modules: fitnessModules,
+  },
 ];
 
 

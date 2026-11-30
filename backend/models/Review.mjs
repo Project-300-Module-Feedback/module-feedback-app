@@ -12,7 +12,7 @@ const reviewSchema = new mongoose.Schema({
   hoursPerWeek: { type: Number, min: 0, max: 60 },
   yearTaken:    { type: String, required: true },    // "2025/26"
   recommend:    { type: Boolean, required: true },
-  headline:     { type: String, required: true, trim: true, maxlength: 100 },
+  headline:     { type: String, trim: true, maxlength: 100 },
   body:         { type: String, required: true, trim: true, minlength: 50, maxlength: 1500 },
 }, { timestamps: true });
 
