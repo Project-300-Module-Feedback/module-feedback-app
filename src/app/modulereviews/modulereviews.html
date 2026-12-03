@@ -3,6 +3,9 @@
     <div class="col-12 col-md">
       <h1>Lecturer dashboard</h1>
       <p class="mb-0 text-body-secondary">Pick a module to see its ratings, reviews and an AI summary.</p>
+            @if (auth.user()?.role === 'lecturer') {
+        <p class="small mb-0 mt-1">Showing modules for your course only.</p>
+      }
     </div>
     <div class="col-12 col-md-5">
       <label class="form-label" for="module-select">Module</label>

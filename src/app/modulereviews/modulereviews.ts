@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ReviewapiService } from '../services/reviewapi.service';
+import { AuthService } from '../services/auth.service';
 import { ReviewStats } from '../models/review';
 
 @Component({
@@ -11,8 +12,7 @@ import { ReviewStats } from '../models/review';
   styleUrl: './modulereviews.css'
 })
 export class ModulereviewsComponent implements OnInit {
-  constructor(public service: ReviewapiService) {}
-
+  constructor(public service: ReviewapiService, public auth: AuthService) {}
   selectedId = '';
 
   // the rating cards at the top of the dashboard, add more here if needed

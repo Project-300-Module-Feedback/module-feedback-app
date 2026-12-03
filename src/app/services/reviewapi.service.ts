@@ -21,7 +21,14 @@ export class ReviewapiService {
         this.modules.set(data);
         this.errorMsg.set('');
       },
-      error: () => this.errorMsg.set("Database not active. Modules can't be loaded right now.")
+      error: err => {
+        // 403 = a lecturer account that isn't linked to a course yet
+        if (err.status === 403) {
+          this.errorMsg.set("Your account isn't linked to a course yet. Ask an admin to add your course.");
+        } else {
+          this.errorMsg.set("Database not active. Modules can't be loaded right now.");
+        }
+      }
     });
   }
 

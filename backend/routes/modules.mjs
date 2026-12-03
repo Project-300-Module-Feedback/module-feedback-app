@@ -50,8 +50,16 @@ async function moduleScope(req, res) {
     return null;
   }
 
-  if (user.role !== "student") return {};
-  if (!Number.isInteger(user.year) || user.year < 1 || user.year > 4 || !user.courseId) {
+  if (user.role === "admin") return {};
+
+  // lecturers see every module on their course (all years)
+  if (user.role === "lecturer") {
+    if (!user.courseId) {
+      res.status(403).json({ error: "Lecturer course must be set" });
+      return null;
+    }
+    return { courseIds: user.courseId };
+  }  if (!Number.isInteger(user.year) || user.year < 1 || user.year > 4 || !user.courseId) {
     res.status(403).json({ error: "Student course and year must be set" });
     return null;
   }
